@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lis Box — Upgrade</title>
+<style>
+:root{
+ --bg:#130e0a;--panel:#21160f;--panel2:#2b1d13;
+ --orange:#f08a24;--gold:#ffb45e;--text:#fff1df;
+ --muted:#a9917d;--green:#42d58a;--red:#ed6557;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at 50% -20%,#68401f 0%,#21150e 42%,#130e0a 78%);
+ color:var(--text);font-family:Arial,sans-serif;min-height:100vh
+}
+header{
+ height:75px;padding:0 5%;display:flex;align-items:center;
+ justify-content:space-between;background:#170f0b;
+ border-bottom:1px solid #52351e;position:sticky;top:0;z-index:5
+}
+.logo{font-size:29px;font-weight:1000;letter-spacing:1px;color:var(--gold)}
+.logo span{color:white}
+.balance{
+ background:#302015;border:1px solid #684321;border-radius:12px;
+ padding:12px 18px;color:var(--gold);font-weight:bold
+}
+nav{
+ display:flex;justify-content:center;gap:10px;padding:16px;
+ flex-wrap:wrap
+}
+nav button{
+ background:#281b12;border:1px solid #56381f;color:#d9b99a;
+ border-radius:9px;padding:11px 20px;cursor:pointer
+}
+nav button.active,nav button:hover{
+ background:var(--orange);color:#241309;border-color:var(--gold)
+}
+main{max-width:1200px;margin:20px auto;padding:0 16px}
+.heading{text-align:center;margin:25px 0}
+.heading h1{color:var(--gold);font-size:32px;margin:0 0 9px}
+.heading p{color:var(--muted);font-size:14px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.panel{
+ background:linear-gradient(145deg,#302015,#1d130d);
+ border:1px solid #634020;border-radius:16px;padding:20px;
+ box-shadow:0 12px 30px #0004;min-width:0
+}
+.panel h2{color:var(--gold);font-size:18px;margin:0 0 16px}
+.items{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px
+}
+.item{
+ background:#17100c;border:1px solid #52351f;border-radius:12px;
+ padding:10px 6px;text-align:center;cursor:pointer;
+ transition:.2s;min-width:0;position:relative;overflow:hidden
+}
+.item:hover{border-color:var(--gold);transform:translateY(-3px)}
+.item.selected{border:2px solid var(--orange);background:#49301b}
+.art{
+ height:90px;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse,#65401e55,transparent 70%);
+ margin-bottom:5px
+}
+.art svg{width:100%;height:85px;max-width:130px;filter:drop-shadow(0 5px 5px #0008)}
+.item-name{font-size:12px;color:#ead6c1;min-height:28px}
+.item-price{color:var(--gold);font-size:13px;font-weight:bold;margin-top:5px}
+.total{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 0;border-top:1px solid #51351f;margin-top:14px;
+ color:var(--muted);font-size:14px
+}
+.total strong{color:var(--gold)}
+.rangeinfo{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--orange);margin:15px 0}
+.search{
+ width:100%;padding:12px;background:#17100c;color:white;
+ border:1px solid #63401f;border-radius:9px;margin-bottom:12px
+}
+.target-list{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;max-height:390px;overflow:auto;padding-right:3px
+}
+.center{grid-column:1/-1;text-align:center;padding:25px}
+.wheel-wrap{width:275px;height:275px;margin:22px auto;position:relative}
+.wheel{
+ width:100%;height:100%;border-radius:50%;
+ border:9px solid #81501f;
+ background:conic-gradient(var(--green) 0% var(--chance,0%),#b64c2b var(--chance,0%) 100%);
+ box-shadow:0 0 30px #000a,inset 0 0 18px #0008;
+ position:relative
+}
+.wheel:before{
+ content:"";position:absolute;inset:12px;border:2px dashed #ffffff70;
+ border-radius:50%
+}
+.wheel:after{
+ content:"L";position:absolute;width:62px;height:62px;
+ background:linear-gradient(145deg,#ffbd68,#d56b1c);
+ border:5px solid #6c3e19;border-radius:50%;
+ top:50%;left:50%;transform:translate(-50%,-50%);
+ display:grid;place-items:center;color:#241309;font-size:30px;font-weight:1000
+}
+.wheel.spinning{transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.pointer{
+ position:absolute;z-index:2;top:-11px;left:50%;
+ transform:translateX(-50%);width:0;height:0;
+ border-left:16px solid transparent;border-right:16px solid transparent;
+ border-top:31px solid var(--gold);filter:drop-shadow(0 2px 3px #000)
+}
+.chance{font-size:39px;font-weight:1000;color:var(--gold)}
+.muted{color:var(--muted);font-size:13px}
+.target-label{color:var(--gold);margin:12px 0 17px;font-weight:bold}
+.upgrade{
+ background:linear-gradient(100deg,#df681b,#ffbd69);
+ border:0;border-radius:11px;color:#271407;font-size:17px;
+ font-weight:1000;padding:16px 48px;cursor:pointer;
+ box-shadow:0 6px 22px #e66a2450;transition:.2s
+}
+.upgrade:hover{filter:brightness(1.13);transform:translateY(-2px)}
+.upgrade:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.result{font-size:19px;font-weight:bold;margin:17px 0;min-height:24px}
+.win{color:var(--green)}.lose{color:var(--red)}
+.history{margin-top:18px}
+.history-row{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:12px 3px;border-bottom:1px solid #49301e;font-size:13px
+}
+.reset{
+ margin-top:15px;background:transparent;border:1px solid #634020;
+ color:var(--muted);border-radius:8px;padding:9px 13px;cursor:pointer
+}
+footer{text-align:center;padding:35px;color:#806c59;font-size:12px}
+@media(max-width:720px){
+ header{padding:0 15px}
+ .layout{grid-template-columns:1fr}
+ .center{grid-column:auto}
+ .items,.target-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wheel-wrap{width:235px;height:235px}
+ .heading h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">LIS <span>BOX</span></div>
+ <div class="balance">🪙 <span id="balance">1000</span></div>
+</header>
+
+<nav>
+ <button class="active">Апгрейд</button>
+ <button onclick="message('Магазин — следующий этап разработки')">Магазин</button>
+ <button onclick="message('Баттлы — следующий этап разработки')">Баттлы</button>
+ <button onclick="message('Профиль — следующий этап разработки')">Профиль</button>
+</nav>
+
+<main>
+ <div class="heading">
+  <h1>UPGRADE YOUR ITEMS</h1>
+  <p>Выбирай предметы. Повышай ценность. Испытай удачу.</p>
+ </div>
+
+ <div class="layout">
+  <section class="panel">
+   <h2>📦 МОЙ ИНВЕНТАРЬ</h2>
+   <div class="items" id="inventory"></div>
+   <div class="total">
+    <span>Выбранные предметы</span>
+    <strong id="itemTotal">0</strong>
+   </div>
+   <h2 style="margin-top:20px">🪙 ДОБАВИТЬ БАЛАНС</h2>
+   <div class="rangeinfo">
+    <span>0</span><span id="sliderValue">0</span><span id="maxBalance">1000</span>
+   </div>
+   <input id="balanceSlider" type="range" min="0" max="1000" value="0">
+   <div class="total">
+    <span>ОБЩАЯ СТАВКА</span>
+    <strong id="stakeTotal">0</strong>
+   </div>
+  </section>
+
+  <section class="panel">
+   <h2>🎯 ВЫБЕРИ ЦЕЛЬ</h2>
+   <input class="search" id="search" placeholder="Поиск предмета...">
+   <div class="target-list" id="targets"></div>
+  </section>
+
+  <section class="panel center">
+   <h2>🎡 UPGRADE WHEEL</h2>
+   <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+   </div>
+   <div class="chance" id="chance">0%</div>
+   <div class="muted">ТВОЙ ШАНС НА УСПЕХ</div>
+   <div class="target-label" id="targetName">СНАЧАЛА ВЫБЕРИ ЦЕЛЬ</div>
+   <button class="upgrade" id="upgradeBtn" disabled onclick="startUpgrade()">
+    УЛУЧШИТЬ
+   </button>
+   <div class="result" id="result"></div>
+   <div class="muted">Демонстрационная версия · Виртуальные предметы</div>
+  </section>
+ </div>
+
+ <section class="panel history">
+  <h2>📜 ИСТОРИЯ АПГРЕЙДОВ</h2>
+  <div id="history"><div class="muted">Попыток пока нет</div></div>
+  <button class="reset" onclick="resetDemo()">Сбросить демо</button>
+ </section>
+</main>
+
+<footer>LIS BOX © 2026 · DEMO VERSION</footer>
+
+<script>
+const catalog=[
+ {id:1,name:"Пистолет",price:100,color:"#d99b42",type:1},
+ {id:2,name:"Перчатки",price:250,color:"#55a8a0",type:2},
+ {id:3,name:"Нож",price:500,color:"#9a9ba8",type:3},
+ {id:4,name:"AWP",price:900,color:"#d66c37",type:4},
+ {id:5,name:"Золотой AK",price:1500,color:"#e5b34d",type:5},
+ {id:6,name:"Редкий нож",price:2500,color:"#54b9c9",type:6},
+ {id:7,name:"Дракон",price:5000,color:"#bd5740",type:7},
+ {id:8,name:"Корона",price:10000,color:"#e6bb55",type:8}
+];
+
+let balance=1000;
+let inventory=[
+ {uid:1,id:1},{uid:2,id:1},{uid:3,id:2},{uid:4,id:3}
+];
+let selected=[];
+let target=null;
+let busy=false;
+let nextUid=5;
+
+const $=id=>document.getElementById(id);
+const money=n=>Math.floor(n).toLocaleString("ru-RU");
+const getItem=id=>catalog.find(x=>x.id===id);
+
+function art(item){
+ const c=item.color;
+ const shapes={
+  1:`<path d="M25 42 L104 42 L110 54 L82 60 L75 80 L55 80 L56 61 L30 58Z" fill="${c}" stroke="#f8d7a1" stroke-width="2"/><path d="M65 60 L80 60 L74 87 L57 87Z" fill="#62442c"/>`,
+  2:`<path d="M42 20 Q55 12 63 29 L69 44 L82 28 Q92 24 96 37 L83 78 L69 83 L61 60 L54 83 L39 75 L31 44Z" fill="${c}" stroke="#f6d5aa" stroke-width="2"/>`,
+  3:`<path d="M37 68 L48 55 L103 17 L111 26 L58 74 L47 85Z" fill="${c}" stroke="#f6d5aa" stroke-width="2"/><path d="M31 70 L48 54 L61 67 L44 84Z" fill="#70452b"/>`,
+  4:`<path d="M14 43 L104 43 L116 49 L104 55 L14 55Z" fill="${c}" stroke="#f6d5aa" stroke-width="2"/><path d="M39 55 L55 55 L51 76 L37 76Z" fill="#75502e"/><path d="M54 32 L82 32 L82 43 L54 43Z" fill="#a8d0d4"/>`,
+  5:`<path d="M17 40 L44 40 L51 29 L70 29 L77 39 L109 39 L109 49 L91 52 L82 75 L68 75 L65 56 L48 56 L44 78 L31 78 L34 53 L17 51Z" fill="${c}" stroke="#fff0b0" stroke-width="2"/>`,
+  6:`<path d="M30 70 L43 55 L101 19 L111 29 L55 76 L43 85Z" fill="${c}" stroke="#f6d5aa" stroke-width="2"/><path d="M32 68 L49 53 L61 66 L44 83Z" fill="#563f7b"/>`,
+  7:`<path d="M28 66 Q40 17 75 28 L105 15 L93 43 L112 59 L87 58 L72 84 L61 60 L38 83Z" fill="${c}" stroke="#f6d5aa" stroke-width="2"/><circle cx="76" cy="43" r="5" fill="#ffdb72"/>`,
+  8:`<path d="M22 72 L32 28 L53 43 L69 14 L85 43 L106 28 L116 72Z" fill="${c}" stroke="#fff0b0" stroke-width="3"/><path d="M28 75 L111 75 L111 86 L28 86Z" fill="#b87924"/>`
+ };
+ return `<svg viewBox="0 0 130 100" xmlns="http://www.w3.org/2000/svg">
+ <ellipse cx="65" cy="87" rx="45" ry="5" fill="#0008"/>
+ ${shapes[item.type]}
+ </svg>`;
+}
+
+function selectedValue(){
+ return selected.reduce((sum,uid)=>{
+  const inv=inventory.find(x=>x.uid===uid);
+  return sum+(inv?getItem(inv.id).price:0);
+ },0);
+}
+function stake(){
+ return selectedValue()+Number($("balanceSlider").value);
+}
+function chance(){
+ if(!target||!stake()||target.price<=stake())return 0;
+ return Math.min(90,Math.floor(stake()/target.price*95*100)/100);
+}
+
+function renderInventory(){
+ $("inventory").innerHTML="";
+ inventory.forEach(inv=>{
+  const item=getItem(inv.id);
+  const el=document.createElement("div");
+  el.className="item"+(selected.includes(inv.uid)?" selected":"");
+  el.innerHTML=`
+   <div class="art">${art(item)}</div>
+   <div class="item-name">${item.name}</div>
+   <div class="item-price">${money(item.price)} 🪙</div>`;
+  el.onclick=()=>{
+   if(busy)return;
+   selected=selected.includes(inv.uid)
+    ?selected.filter(x=>x!==inv.uid):[...selected,inv.uid];
+   $("result").textContent="";
+   render();
+  };
+  $("inventory").appendChild(el);
+ });
+ if(!inventory.length){
+  $("inventory").innerHTML='<div class="muted">Инвентарь пуст</div>';
+ }
+}
+
+function renderTargets(){
+ const query=$("search").value.toLowerCase();
+ $("targets").innerHTML="";
+ catalog.filter(item=>item.name.toLowerCase().includes(query))
+ .forEach(item=>{
+  const el=document.createElement("div");
+  el.className="item"+(target?.id===item.id?" selected":"");
+  el.innerHTML=`
+   <div class="art">${art(item)}</div>
+   <div class="item-name">${item.name}</div>
+   <div class="item-price">${money(item.price)} 🪙</div>`;
+  el.onclick=()=>{
+   if(busy)return;
+   target=item;
+   $("result").textContent="";
+   render();
+  };
+  $("targets").appendChild(el);
+ });
+}
+
+function render(){
+ $("balance").textContent=money(balance);
+ $("maxBalance").textContent=money(balance);
+ $("balanceSlider").max=balance;
+ if(Number($("balanceSlider").value)>balance){
+  $("balanceSlider").value=balance;
+ }
+ $("sliderValue").textContent=money(Number($("balanceSlider").value));
+ $("itemTotal").textContent=money(selectedValue())+" 🪙";
+ $("stakeTotal").textContent=money(stake())+" 🪙";
+ $("chance").textContent=chance()+"%";
+ $("targetName").textContent=target
+  ?target.name+" · "+money(target.price)+" 🪙"
+  :"СНАЧАЛА ВЫБЕРИ ЦЕЛЬ";
+ $("wheel").style.setProperty("--chance",chance()+"%");
+ $("upgradeBtn").disabled=busy||!target||!stake()||target.price<=stake();
+ renderInventory();
+ renderTargets();
+}
+
+function message(text){alert(text)}
+
+$("balanceSlider").addEventListener("input",()=>{
+ target=null;
+ $("result").textContent="";
+ render();
+});
+$("search").addEventListener("input",renderTargets);
+
+function startUpgrade(){
+ if(busy||!target||!stake()||target.price<=stake())return;
+
+ busy=true;
+ const winChance=chance();
+ const chosenTarget=target;
+ const chosenIds=[...selected];
+ const cashCost=Number($("balanceSlider").value);
+ const itemCost=selectedValue();
+ const won=Math.random()*100<winChance;
+ const duration=4200;
+
+ $("upgradeBtn").disabled=true;
+ $("result").textContent="Колесо вращается...";
+ const wheel=$("wheel");
+
+ wheel.classList.remove("spinning");
+ wheel.style.transition="none";
+ wheel.style.transform="rotate(0deg)";
+ void wheel.offsetWidth;
+
+ const greenAngle=winChance/100*360;
+ let landing;
+
+ if(won){
+  landing=4+Math.random()*Math.max(1,greenAngle-8);
+ }else{
+  landing=greenAngle+4+Math.random()*Math.max(1,360-greenAngle-8);
+ }
+
+ const rotation=360*6+360-landing;
+
+ requestAnimationFrame(()=>{
+  requestAnimationFrame(()=>{
+   wheel.classList.add("spinning");
+   wheel.style.transform=`rotate(${rotation}deg)`;
+  });
+ });
+
+ setTimeout(()=>{
+  balance=Math.max(0,balance-cashCost);
+  inventory=inventory.filter(x=>!chosenIds.includes(x.uid));
+
+  if(won){
+   inventory.push({uid:nextUid++,id:chosenTarget.id});
+   $("result").innerHTML='<span class="win">ПОБЕДА! 🎉 Предмет получен!</span>';
+  }else{
+   $("result").innerHTML='<span class="lose">НЕУДАЧА! Ставка проиграна.</span>';
+  }
+
+  addHistory(won,chosenTarget,itemCost+cashCost,winChance);
+  selected=[];
+  target=null;
+  $("balanceSlider").value=0;
+  busy=false;
+  render();
+ },duration+150);
+}
+
+function addHistory(won,item,amount,ch){
+ const row=document.createElement("div");
+ row.className="history-row";
+ row.innerHTML=`
+  <span>${item.name} · шанс ${ch}%</span>
+  <strong class="${won?'win':'lose'}">
+   ${won?'ПОБЕДА':'ПРОИГРЫШ'} · ${money(amount)} 🪙
+  </strong>`;
+ const history=$("history");
+ if(history.querySelector(".muted"))history.innerHTML="";
+ history.prepend(row);
+}
+
+function resetDemo(){
+ if(busy)return;
+ if(!confirm("Сбросить баланс и инвентарь демоверсии?"))return;
+ balance=1000;
+ inventory=[
+  {uid:1,id:1},{uid:2,id:1},{uid:3,id:2},{uid:4,id:3}
+ ];
+ selected=[];
+ target=null;
+ nextUid=5;
+ $("balanceSlider").value=0;
+ $("history").innerHTML='<div class="muted">Попыток пока нет</div>';
+ $("result").textContent="";
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
