@@ -1,0 +1,558 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lis Box — CS2 Upgrade</title>
+<style>
+:root{
+ --bg:#101114;--surface:#181a1f;--surface2:#202329;
+ --line:#30333b;--text:#f2f2f4;--muted:#858994;
+ --orange:#f29a38;--gold:#ffc16b;--green:#42cf8b;
+ --red:#e65d59;--radius:13px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+ height:68px;background:#15161a;border-bottom:1px solid #292b31;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 max(calc((100vw - 1440px)/2),24px);gap:20px;
+ position:sticky;top:0;z-index:10
+}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+.brand span{color:#fff}
+.nav{display:flex;gap:7px}
+.nav button{
+ color:#a8abb4;background:transparent;border:0;
+ padding:12px 15px;border-radius:8px
+}
+.nav button.active,.nav button:hover{background:#292b31;color:white}
+.account{display:flex;align-items:center;gap:12px}
+.balance{
+ background:#25272d;border:1px solid #41434b;
+ border-radius:9px;padding:10px 14px;color:var(--gold);font-weight:700
+}
+.login{
+ background:var(--orange);color:#1b130b;border:0;
+ border-radius:8px;padding:11px 16px;font-weight:800
+}
+.page{max-width:1440px;margin:auto;padding:28px 22px 60px}
+.page-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}
+.page-title h1{font-size:25px;margin:0 0 7px;letter-spacing:.3px}
+.page-title p{color:var(--muted);margin:0}
+.online{color:#9ba0a9;font-size:12px}
+.online i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px}
+.workspace{
+ display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.05fr) minmax(290px,1fr);
+ gap:14px;align-items:stretch
+}
+.panel{
+ background:var(--surface);border:1px solid var(--line);
+ border-radius:var(--radius);min-width:0;overflow:hidden
+}
+.panel-head{
+ min-height:57px;padding:15px 17px;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.panel-head h2{font-size:14px;margin:0;font-weight:800}
+.counter{color:var(--muted);font-size:12px}
+.tabs{display:flex;padding:5px;background:#111216;border-radius:8px;gap:3px}
+.tabs button{
+ border:0;background:transparent;color:#9296a0;
+ padding:8px 11px;border-radius:6px;font-size:12px
+}
+.tabs button.active{background:#34363d;color:white}
+.panel-body{padding:14px}
+.search{
+ width:100%;height:39px;background:#111216;border:1px solid #34363d;
+ border-radius:8px;color:white;padding:0 12px;outline:none;margin-bottom:12px
+}
+.search:focus{border-color:var(--orange)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter{
+ border:1px solid #34363d;background:#202228;color:#a8abb4;
+ border-radius:6px;padding:6px 9px;font-size:11px
+}
+.filter.active{color:var(--gold);border-color:#98632f;background:#382719}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{
+ min-width:0;background:#202228;border:1px solid #30333b;
+ border-radius:9px;padding:9px;position:relative;cursor:pointer;
+ transition:border-color .15s,background .15s
+}
+.item:hover{border-color:#9c713e;background:#292b31}
+.item.selected{border:1px solid var(--orange);background:#34271c}
+.item-art{
+ height:88px;border-radius:7px;display:flex;align-items:center;
+ justify-content:center;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 70%,var(--glow,#5a412b),#24252a 70%)
+}
+.item-art:before{
+ content:"";position:absolute;width:78%;height:1px;
+ background:linear-gradient(90deg,transparent,#ffffff40,transparent);
+ bottom:15px
+}
+.art-mark{
+ font-size:34px;font-weight:900;letter-spacing:-3px;
+ color:var(--art,#e5b16a);text-shadow:0 5px 20px #000;
+ transform:skew(-12deg)
+}
+.art-symbol{
+ position:absolute;right:8px;top:7px;font-size:9px;
+ color:#ffffffa0;letter-spacing:1px
+}
+.item-name{font-size:11px;font-weight:700;margin:9px 0 5px;line-height:1.35;min-height:29px}
+.item-meta{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.rarity{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.item-price{color:var(--gold);font-weight:800;font-size:12px;white-space:nowrap}
+.check{
+ position:absolute;top:7px;left:7px;width:17px;height:17px;
+ border-radius:50%;background:var(--orange);color:#241508;
+ display:none;align-items:center;justify-content:center;font-size:11px;font-weight:bold
+}
+.item.selected .check{display:flex}
+.empty{padding:25px 5px;color:var(--muted);text-align:center;grid-column:1/-1}
+.panel-foot{padding:13px 15px;border-top:1px solid var(--line);background:#191b20}
+.sum-line{display:flex;justify-content:space-between;align-items:center;margin:5px 0;color:#a9abb3;font-size:12px}
+.sum-line strong{color:var(--gold);font-size:14px}
+.slider{width:100%;accent-color:var(--orange);margin:13px 0 8px}
+.slider-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.center-panel{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px}
+.center-top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.center-top strong{font-size:13px}
+.mode-tag{font-size:10px;color:var(--gold);background:#392a1b;padding:6px 9px;border-radius:5px}
+.wheel-area{width:min(270px,75vw);aspect-ratio:1;position:relative;margin:28px auto 20px}
+.wheel{
+ position:absolute;inset:0;border-radius:50%;
+ border:9px solid #4b3b2b;
+ background:conic-gradient(from 0deg,#48c98a 0deg 35deg,#282b30 35deg 360deg);
+ box-shadow:0 0 0 4px #17191d,0 0 32px #000a,inset 0 0 20px #0008
+}
+.wheel:before{
+ content:"";position:absolute;inset:13px;border:1px dashed #ffffff45;border-radius:50%
+}
+.wheel:after{
+ content:"L";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:64px;height:64px;border-radius:50%;
+ display:grid;place-items:center;background:linear-gradient(145deg,#ffd18c,#d77a27);
+ color:#29190b;border:5px solid #4b3521;font-size:27px;font-weight:1000
+}
+.wheel.spinning{transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.pointer{
+ position:absolute;z-index:2;left:50%;top:-10px;transform:translateX(-50%);
+ width:0;height:0;border-left:14px solid transparent;
+ border-right:14px solid transparent;border-top:27px solid var(--gold);
+ filter:drop-shadow(0 3px 4px #000)
+}
+.odds{font-size:37px;font-weight:900;color:var(--gold);margin:0}
+.odds-label{font-size:10px;color:var(--muted);letter-spacing:1.3px;margin-top:3px}
+.target-preview{
+ margin:18px 0 12px;padding:10px 15px;background:#202228;
+ border:1px solid #34363d;border-radius:9px;width:100%;max-width:280px
+}
+.target-preview b{display:block;font-size:12px;margin-bottom:5px}
+.target-preview span{color:var(--gold);font-weight:800}
+.upgrade-btn{
+ width:100%;max-width:280px;height:49px;border:0;border-radius:8px;
+ background:linear-gradient(100deg,#dc7926,#ffbd69);
+ color:#24170d;font-size:14px;font-weight:900;letter-spacing:.7px;
+ box-shadow:0 5px 20px #e58b3530
+}
+.upgrade-btn:hover{filter:brightness(1.08)}
+.upgrade-btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.result{min-height:34px;margin-top:13px;font-size:13px;font-weight:800}
+.win{color:var(--green)}.lose{color:var(--red)}
+.switches{display:flex;gap:18px;margin-top:8px;color:#9da1aa;font-size:11px}
+.switches label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.switches input{accent-color:var(--orange)}
+.history{margin-top:16px}
+.history-list{padding:0 16px}
+.history-row{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:13px 0;border-bottom:1px solid #2d3036;gap:12px;font-size:12px
+}
+.history-row:last-child{border:0}
+.history-row span{color:#b6b8bf}
+.history-row strong{white-space:nowrap}
+.history-empty{padding:20px 0;color:var(--muted);text-align:center;font-size:12px}
+.notice{color:#747984;font-size:10px;text-align:center;margin-top:17px}
+@media(max-width:1050px){
+ .workspace{grid-template-columns:1fr 1fr}
+ .center-panel{grid-column:1/-1;grid-row:1}
+}
+@media(max-width:650px){
+ .topbar{height:auto;min-height:62px;padding:10px 13px;flex-wrap:wrap}
+ .nav{order:3;width:100%;overflow:auto}
+ .nav button{padding:9px 12px;white-space:nowrap}
+ .brand{font-size:22px}
+ .page{padding:18px 11px 40px}
+ .page-title h1{font-size:21px}
+ .workspace{grid-template-columns:1fr}
+ .center-panel{grid-column:auto;grid-row:auto}
+ .item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account{gap:6px}
+ .login{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="brand">LIS <span>BOX</span></div>
+ <nav class="nav">
+  <button class="active">Апгрейд</button>
+  <button onclick="notify('Раздел будет добавлен следующим этапом')">Баттлы</button>
+  <button onclick="notify('Раздел будет добавлен следующим этапом')">Паки</button>
+ </nav>
+ <div class="account">
+  <div class="balance">🪙 <span id="balance">1 000</span></div>
+  <button class="login" onclick="notify('Авторизация Steam пока не подключена')">Войти</button>
+ </div>
+</header>
+
+<main class="page">
+ <div class="page-title">
+  <div>
+   <h1>АПГРЕЙД ПРЕДМЕТОВ</h1>
+   <p>Выбери предметы и получи шанс на более ценный предмет</p>
+  </div>
+  <div class="online"><i></i>ДЕМО-РЕЖИМ</div>
+ </div>
+
+ <section class="workspace">
+  <div class="panel">
+   <div class="panel-head">
+    <h2>МОИ ПРЕДМЕТЫ</h2>
+    <span class="counter" id="inventoryCount">0 предметов</span>
+   </div>
+   <div class="panel-body">
+    <div class="tabs">
+     <button class="active" id="tabItems" onclick="setSource('items')">Мои скины</button>
+     <button id="tabShop" onclick="setSource('shop')">Магазин</button>
+    </div>
+    <input class="search" id="inventorySearch" placeholder="Поиск предмета..." style="margin-top:12px">
+    <div class="item-grid" id="inventoryGrid"></div>
+   </div>
+   <div class="panel-foot">
+    <div class="sum-line"><span>Выбранные предметы</span><strong id="itemsSum">0</strong></div>
+    <div class="sum-line"><span>Добавить баланс</span><strong id="cashSum">0</strong></div>
+    <input class="slider" id="cashSlider" type="range" min="0" max="1000" value="0">
+    <div class="slider-labels"><span>0</span><span id="cashMax">1 000</span></div>
+    <div class="sum-line" style="margin-top:13px"><span>ИТОГО СТАВКА</span><strong id="stakeSum">0</strong></div>
+   </div>
+  </div>
+
+  <div class="panel center-panel">
+   <div class="center-top">
+    <strong>ШАНС УЛУЧШЕНИЯ</strong>
+    <span class="mode-tag">CLASSIC</span>
+   </div>
+   <div class="wheel-area">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+   </div>
+   <div class="odds" id="odds">0.00%</div>
+   <div class="odds-label">ВЕРОЯТНОСТЬ ПОБЕДЫ</div>
+   <div class="target-preview">
+    <b id="targetName">Целевой предмет не выбран</b>
+    <span id="targetPrice">—</span>
+   </div>
+   <button class="upgrade-btn" id="upgradeButton" disabled onclick="upgrade()">УЛУЧШИТЬ</button>
+   <div class="result" id="result"></div>
+   <div class="switches">
+    <label><input type="checkbox" id="fastMode"> Быстрая анимация</label>
+    <label><input type="checkbox" id="soundMode"> Звук</label>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head">
+    <h2>ЖЕЛАЕМЫЕ ПРЕДМЕТЫ</h2>
+    <span class="counter" id="targetCount">8 предметов</span>
+   </div>
+   <div class="panel-body">
+    <input class="search" id="targetSearch" placeholder="Поиск желаемого предмета...">
+    <div class="filters" id="filters">
+     <button class="filter active" data-filter="all">Все</button>
+     <button class="filter" data-filter="0-500">До 500</button>
+     <button class="filter" data-filter="500-2000">500–2K</button>
+     <button class="filter" data-filter="2000+">2K+</button>
+    </div>
+    <div class="item-grid" id="targetGrid"></div>
+   </div>
+   <div class="panel-foot">
+    <div class="sum-line"><span>Выбранная цель</span><strong id="goalSum">Не выбрана</strong></div>
+    <div class="sum-line"><span>Стоимость цели</span><strong id="goalPrice">—</strong></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel history">
+  <div class="panel-head">
+   <h2>ИСТОРИЯ АПГРЕЙДОВ</h2>
+   <button class="filter" onclick="clearHistory()">Очистить</button>
+  </div>
+  <div class="history-list" id="historyList">
+   <div class="history-empty">Здесь появятся результаты твоих попыток</div>
+  </div>
+ </section>
+ <div class="notice">
+  LIS BOX DEMO · Используются виртуальные предметы и баланс.
+  Нет подключения к Steam, реальным платежам или торговле скинами.
+ </div>
+</main>
+
+<script>
+const catalog=[
+ {id:1,name:"AK-47 | Slate",price:120,rarity:"Consumer",mark:"AK",art:"#c6a078",glow:"#5c422c"},
+ {id:2,name:"AWP | Atheris",price:260,rarity:"Restricted",mark:"AWP",art:"#6dbb92",glow:"#234b3d"},
+ {id:3,name:"M4A1-S | Decimator",price:450,rarity:"Classified",mark:"M4",art:"#d68d91",glow:"#63343b"},
+ {id:4,name:"USP-S | Cortex",price:700,rarity:"Classified",mark:"USP",art:"#dc9a85",glow:"#673d35"},
+ {id:5,name:"AK-47 | Neon Rider",price:1100,rarity:"Covert",mark:"AK",art:"#dc78c4",glow:"#5b315a"},
+ {id:6,name:"AWP | Asiimov",price:1800,rarity:"Covert",mark:"AWP",art:"#edb26e",glow:"#654326"},
+ {id:7,name:"Karambit | Blue Steel",price:3500,rarity:"Rare",mark:"KNIFE",art:"#7ba8bc",glow:"#294653"},
+ {id:8,name:"Butterfly | Doppler",price:7000,rarity:"Rare",mark:"KNIFE",art:"#9b8bea",glow:"#42386d"},
+ {id:9,name:"AWP | Dragon Lore",price:15000,rarity:"Extraordinary",mark:"AWP",art:"#e5b65d",glow:"#765026"},
+ {id:10,name:"Gloves | Pandora",price:30000,rarity:"Extraordinary",mark:"GLOVES",art:"#a78be2",glow:"#47396c"}
+];
+
+let balance=1000;
+let inventory=[
+ {uid:1,id:1},{uid:2,id:2},{uid:3,id:3},{uid:4,id:4}
+];
+let selected=[];
+let targetId=null;
+let source="items";
+let priceFilter="all";
+let busy=false;
+let nextUid=5;
+let history=[];
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString("ru-RU")+" 🪙";
+const itemById=id=>catalog.find(x=>x.id===id);
+const inventoryValue=()=>selected.reduce((sum,uid)=>{
+ const x=inventory.find(i=>i.uid===uid);
+ return sum+(x?itemById(x.id).price:0);
+},0);
+const cashValue=()=>Number($("cashSlider").value);
+const stake=()=>inventoryValue()+cashValue();
+const target=itemById(targetId);
+const odds=()=>{
+ if(!target||!stake()||target.price<=stake())return 0;
+ return Math.min(90,stake()/target.price*95);
+};
+
+function notify(message){alert(message)}
+
+function art(item){
+ return `<div class="item-art" style="--art:${item.art};--glow:${item.glow}">
+  <span class="art-symbol">${item.rarity.toUpperCase()}</span>
+  <span class="art-mark">${item.mark}</span>
+ </div>`;
+}
+
+function renderInventory(){
+ const query=$("inventorySearch").value.toLowerCase();
+ const grid=$("inventoryGrid");
+ grid.innerHTML="";
+ const list=source==="items"
+  ?inventory.map(x=>({...itemById(x.id),uid:x.uid}))
+  :catalog.map(x=>({...x,uid:null}));
+
+ const filtered=list.filter(x=>x.name.toLowerCase().includes(query));
+ $("inventoryCount").textContent=source==="items"
+  ?inventory.length+" предметов":catalog.length+" в магазине";
+
+ if(!filtered.length){
+  grid.innerHTML='<div class="empty">Предметы не найдены</div>';
+  return;
+ }
+
+ filtered.forEach(item=>{
+  const chosen=source==="items"
+   ?selected.includes(item.uid):false;
+  const el=document.createElement("div");
+  el.className="item"+(chosen?" selected":"");
+  el.innerHTML=`
+   <span class="check">✓</span>
+   ${art(item)}
+   <div class="item-name">${item.name}</div>
+   <div class="item-meta">
+    <span class="rarity">${item.rarity}</span>
+    <span class="item-price">${fmt(item.price)}</span>
+   </div>`;
+  el.onclick=()=>{
+   if(busy)return;
+   if(source==="shop"){
+    if(balance<item.price){notify("Недостаточно демобаланса");return}
+    balance-=item.price;
+    inventory.push({uid:nextUid++,id:item.id});
+   }else{
+    selected=chosen?selected.filter(x=>x!==item.uid):[...selected,item.uid];
+   }
+   render();
+  };
+  grid.appendChild(el);
+ });
+}
+
+function renderTargets(){
+ const query=$("targetSearch").value.toLowerCase();
+ const grid=$("targetGrid");
+ grid.innerHTML="";
+ let list=catalog.filter(x=>x.name.toLowerCase().includes(query));
+ if(priceFilter==="0-500")list=list.filter(x=>x.price<=500);
+ if(priceFilter==="500-2000")list=list.filter(x=>x.price>500&&x.price<=2000);
+ if(priceFilter==="2000+")list=list.filter(x=>x.price>2000);
+ $("targetCount").textContent=list.length+" предметов";
+ if(!list.length){grid.innerHTML='<div class="empty">Ничего не найдено</div>';return}
+ list.forEach(item=>{
+  const el=document.createElement("div");
+  el.className="item"+(targetId===item.id?" selected":"");
+  el.innerHTML=`
+   <span class="check">✓</span>
+   ${art(item)}
+   <div class="item-name">${item.name}</div>
+   <div class="item-meta">
+    <span class="rarity">${item.rarity}</span>
+    <span class="item-price">${fmt(item.price)}</span>
+   </div>`;
+  el.onclick=()=>{
+   if(busy)return;
+   targetId=item.id;
+   $("result").textContent="";
+   render();
+  };
+  grid.appendChild(el);
+ });
+}
+
+function render(){
+ $("balance").textContent=money(balance);
+ $("cashSlider").max=balance;
+ if(cashValue()>balance)$("cashSlider").value=balance;
+ $("cashMax").textContent=money(balance);
+ $("cashSum").textContent=fmt(cashValue());
+ $("itemsSum").textContent=fmt(inventoryValue());
+ $("stakeSum").textContent=fmt(stake());
+ $("odds").textContent=odds().toFixed(2)+"%";
+ $("targetName").textContent=target?target.name:"Целевой предмет не выбран";
+ $("targetPrice").textContent=target?fmt(target.price):"—";
+ $("goalSum").textContent=target?target.name:"Не выбрана";
+ $("goalPrice").textContent=target?fmt(target.price):"—";
+ $("upgradeButton").disabled=busy||!target||!stake()||target.price<=stake();
+ $("wheel").style.background=
+  `conic-gradient(from 0deg,#48c98a 0deg ${odds()/100*360}deg,#282b30 ${odds()/100*360}deg 360deg)`;
+ renderInventory();
+ renderTargets();
+}
+
+function setSource(value){
+ source=value;
+ $("tabItems").classList.toggle("active",value==="items");
+ $("tabShop").classList.toggle("active",value==="shop");
+ renderInventory();
+}
+
+$("inventorySearch").addEventListener("input",renderInventory);
+$("targetSearch").addEventListener("input",renderTargets);
+$("cashSlider").addEventListener("input",()=>{
+ targetId=null;
+ $("result").textContent="";
+ render();
+});
+document.querySelectorAll(".filter").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  if(!btn.dataset.filter)return;
+  priceFilter=btn.dataset.filter;
+  document.querySelectorAll(".filter[data-filter]").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTargets();
+ });
+});
+
+function upgrade(){
+ if(busy||!target||!stake()||target.price<=stake())return;
+ const probability=odds();
+ const chosenTarget={...target};
+ const chosenIds=[...selected];
+ const amount=stake();
+ const cash=cashValue();
+ const won=Math.random()*100<probability;
+ busy=true;
+ $("upgradeButton").disabled=true;
+ $("result").textContent="Определяем результат...";
+ const wheel=$("wheel");
+ const duration=$("fastMode").checked?900:4200;
+
+ wheel.classList.remove("spinning");
+ wheel.style.transition="none";
+ wheel.style.transform="rotate(0deg)";
+ void wheel.offsetWidth;
+
+ const winAngle=probability/100*360;
+ const landing=won
+  ?4+Math.random()*Math.max(1,winAngle-8)
+  :winAngle+4+Math.random()*Math.max(1,360-winAngle-8);
+ const rotation=360*6+360-landing;
+
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  wheel.classList.add("spinning");
+  wheel.style.transition=`transform ${duration}ms cubic-bezier(.12,.75,.12,1)`;
+  wheel.style.transform=`rotate(${rotation}deg)`;
+ }));
+
+ setTimeout(()=>{
+  balance=Math.max(0,balance-cash);
+  inventory=inventory.filter(x=>!chosenIds.includes(x.uid));
+  if(won){
+   inventory.push({uid:nextUid++,id:chosenTarget.id});
+   $("result").innerHTML='<span class="win">ПОБЕДА — предмет получен!</span>';
+  }else{
+   $("result").innerHTML='<span class="lose">НЕУДАЧА — ставка проиграна</span>';
+  }
+  history.unshift({
+   name:chosenTarget.name,amount,probability,won,
+   time:new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})
+  });
+  selected=[];
+  targetId=null;
+  $("cashSlider").value=0;
+  busy=false;
+  render();
+  renderHistory();
+ },duration+100);
+}
+
+function renderHistory(){
+ const list=$("historyList");
+ if(!history.length){
+  list.innerHTML='<div class="history-empty">Здесь появятся результаты твоих попыток</div>';
+  return;
+ }
+ list.innerHTML="";
+ history.slice(0,20).forEach(h=>{
+  const row=document.createElement("div");
+  row.className="history-row";
+  row.innerHTML=`
+   <span>${h.time} · ${h.name} · шанс ${h.probability.toFixed(2)}%</span>
+   <strong class="${h.won?'win':'lose'}">${h.won?'ПОБЕДА':'ПРОИГРЫШ'} · ${fmt(h.amount)}</strong>`;
+  list.appendChild(row);
+ });
+}
+
+function clearHistory(){
+ history=[];
+ renderHistory();
+}
+
+function money(n){return Math.floor(n).toLocaleString("ru-RU")}
+
+render();
+</script>
+</body>
+</html>
