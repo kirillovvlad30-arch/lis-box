@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LIS BOX — Upgrade</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d0b;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;background:#19130f;border-bottom:1px solid #392316}
+.logo{font-size:26px;font-weight:900;color:#ffad4d;letter-spacing:2px}
+.balance{background:#2b1c12;padding:12px 18px;border:1px solid #8f431b;border-radius:12px;color:#ffb45e}
+main{max-width:1150px;margin:35px auto;padding:15px}
+h1{text-align:center;font-size:38px}
+h1 span{color:#f08a24}
+.sub{text-align:center;color:#a99a8e;margin-bottom:30px}
+.panel{background:#1c1511;border:1px solid #53301c;border-radius:18px;padding:22px;margin-bottom:20px}
+h2{font-size:19px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}
+.item{background:#2b2019;border:1px solid #624023;border-radius:13px;padding:15px 8px;text-align:center;cursor:pointer;transition:.2s}
+.item:hover{border-color:#ffb45e;transform:translateY(-2px)}
+.item.active{border:2px solid #ffad4d;background:#3a2618;box-shadow:0 0 15px #f08a2444}
+.item.disabled{opacity:.35;cursor:not-allowed}
+.emoji{font-size:34px}
+.item strong{display:block;color:#ffb45e;margin:8px 0}
+.item small{color:#b4a397}
+.layout{display:grid;grid-template-columns:1fr 250px 1fr;gap:20px;align-items:center}
+.wheel-wrap{text-align:center}
+.wheel{width:215px;height:215px;margin:auto;border-radius:50%;border:8px solid #56351f;position:relative;background:conic-gradient(#45c77b 0deg 90deg,#f08a24 90deg 360deg);box-shadow:0 0 28px #f08a2433}
+.wheel:after{content:"";position:absolute;inset:30px;background:#17110e;border:2px solid #684020;border-radius:50%}
+.wheel-center{position:absolute;inset:0;display:grid;place-items:center;z-index:2;font-size:25px;font-weight:bold;color:#ffb45e}
+.pointer{position:absolute;top:-15px;left:calc(50% - 11px);z-index:4;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:25px solid white}
+.wheel.spinning{transition:transform 4s cubic-bezier(.12,.75,.15,1)}
+.side{text-align:center;background:#241a14;border:1px dashed #8f572e;border-radius:15px;padding:18px;min-height:145px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.side .emoji{font-size:40px}
+.chance{text-align:center;color:#ffb45e;font-weight:bold;margin:18px 0 8px}
+.track{height:10px;background:#392c23;border-radius:20px;overflow:hidden}
+.track div{height:100%;width:0;background:linear-gradient(90deg,#ffb45e,#e66a24)}
+button{border:0;border-radius:11px;padding:14px 25px;background:linear-gradient(135deg,#ffb45e,#e66a24);color:#24170f;font-weight:900;font-size:15px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.action{text-align:center;margin-top:20px}
+input[type=range]{width:100%;accent-color:#f08a24}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#result{text-align:center;min-height:30px;margin-top:18px;font-size:18px;color:#ffb45e;font-weight:bold}
+.history{display:flex;flex-direction:column;gap:8px}
+.history div{background:#2b2019;padding:12px;border-radius:9px;color:#c9b9a9}
+.reset{background:#443025;color:#fff;margin-top:10px}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.wheel{width:190px;height:190px}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">LIS BOX</div>
+ <div class="balance">🪙 <span id="balance">1000</span></div>
+</header>
+
+<main>
+<h1>LIS <span>UPGRADE</span></h1>
+<p class="sub">Выбирай предметы. Выбирай цель. Испытай удачу.</p>
+
+<section class="panel">
+ <h2>🎒 Мой инвентарь — выбери предметы для ставки</h2>
+ <div class="grid" id="inventory"></div>
+ <p class="row"><span>Добавить баланс к ставке</span><strong id="extraValue">0 🪙</strong></p>
+ <input id="extra" type="range" min="0" max="1000" step="10" value="0">
+ <p class="row"><span>Общая ставка</span><strong id="stake">0 🪙</strong></p>
+</section>
+
+<section class="panel">
+ <h2>💎 Выбери предмет, который хочешь получить</h2>
+ <div class="grid" id="targets"></div>
+</section>
+
+<section class="panel">
+ <h2>⚡ Апгрейд</h2>
+ <div class="layout">
+  <div class="side">
+   <small>ТВОЯ СТАВКА</small>
+   <div class="emoji">🎒</div>
+   <strong id="stakeLabel">0 🪙</strong>
+   <small id="stakeItems">Предметы не выбраны</small>
+  </div>
+  <div class="wheel-wrap">
+   <div class="wheel" id="wheel">
+    <div class="pointer"></div>
+    <div class="wheel-center" id="wheelText">🎯</div>
+   </div>
+   <div class="chance">ШАНС: <span id="chance">0</span>%</div>
+   <div class="track"><div id="bar"></div></div>
+  </div>
+  <div class="side">
+   <small>ТВОЯ ЦЕЛЬ</small>
+   <div class="emoji" id="targetEmoji">💎</div>
+   <strong id="targetName">Не выбрана</strong>
+   <small id="targetPrice">—</small>
+  </div>
+ </div>
+ <div class="action">
+  <button id="upgrade" onclick="startUpgrade()" disabled>УЛУЧШИТЬ ⚡</button>
+  <div id="result">Выбери ставку и целевой предмет</div>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="row">
+  <h2>📜 История апгрейдов</h2>
+  <button class="reset" onclick="resetDemo()">Сбросить демо</button>
+ </div>
+ <div class="history" id="history">Попыток пока нет</div>
+</section>
+</main>
+
+<script>
+const catalog=[
+ {id:1,name:"Обычный",emoji:"🟢",price:100},
+ {id:2,name:"Редкий",emoji:"🔵",price:250},
+ {id:3,name:"Эпический",emoji:"🟣",price:500},
+ {id:4,name:"Легендарный",emoji:"🟠",price:900},
+ {id:5,name:"Мифический",emoji:"💎",price:1500},
+ {id:6,name:"Королевский",emoji:"👑",price:2500},
+ {id:7,name:"Драконий",emoji:"🐉",price:5000}
+];
+
+let balance=1000;
+let inventory=[
+ {uid:1,id:1},{uid:2,id:1},{uid:3,id:2},{uid:4,id:3}
+];
+let selected=new Set();
+let target=null;
+let busy=false;
+let nextUid=5;
+let history=[];
+
+const $=id=>document.getElementById(id);
+const getItem=id=>catalog.find(x=>x.id===id);
+
+function stakeValue(){
+ return inventory.filter(x=>selected.has(x.uid))
+  .reduce((sum,x)=>sum+getItem(x.id).price,0)+Number($("extra").value);
+}
+
+function chanceValue(){
+ if(!target||!stakeValue())return 0;
+ return Math.min(90,Math.floor(stakeValue()/target.price*95*100)/100);
+}
+
+function render(){
+ $("balance").textContent=balance;
+ $("inventory").innerHTML=inventory.map(x=>{
+  let item=getItem(x.id);
+  return `<div class="item ${selected.has(x.uid)?"active":""}"
+   onclick="toggleItem(${x.uid})">
+   <div class="emoji">${item.emoji}</div>
+   <strong>${item.name}</strong><small>${item.price} 🪙</small>
+   <small>${selected.has(x.uid)?"✓ Выбран":"Нажми для выбора"}</small>
+  </div>`;
+ }).join("")||"<p>Инвентарь пуст</p>";
+
+ $("targets").innerHTML=catalog.map(x=>{
+  let disabled=stakeValue()>0&&x.price<=stakeValue();
+  return `<div class="item ${target===x.id?"active":""} ${disabled?"disabled":""}"
+   onclick="chooseTarget(${x.id})">
+   <div class="emoji">${x.emoji}</div>
+   <strong>${x.name}</strong><small>${x.price} 🪙</small>
+  </div>`;
+ }).join("");
+
+ $("extra").max=balance;
+ if(Number($("extra").value)>balance)$("extra").value=balance;
+ $("extraValue").textContent=$("extra").value+" 🪙";
+ $("stake").textContent=stakeValue()+" 🪙";
+ $("stakeLabel").textContent=stakeValue()+" 🪙";
+ let chosen=inventory.filter(x=>selected.has(x.uid)).length;
+ $("stakeItems").textContent=chosen+" предмет(ов) + баланс";
+
+ let item=target?getItem(target):null;
+ $("targetEmoji").textContent=item?item.emoji:"💎";
+ $("targetName").textContent=item?item.name:"Не выбрана";
+ $("targetPrice").textContent=item?item.price+" 🪙":"—";
+
+ let chance=chanceValue();
+ $("chance").textContent=chance;
+ $("bar").style.width=chance+"%";
+ $("upgrade").disabled=busy||!target||stakeValue()<=0||chance<=0;
+ $("upgrade").textContent=busy?"КРУТИМ...":"УЛУЧШИТЬ ⚡";
+}
+
+function toggleItem(uid){
+ if(busy)return;
+ if(selected.has(uid))selected.delete(uid);
+ else selected.add(uid);
+ target=null;
+ render();
+ $("result").textContent="Ставка обновлена. Выбери цель.";
+}
+
+function chooseTarget(id){
+ if(busy)return;
+ if(!stakeValue()){
+  $("result").textContent="Сначала выбери предмет или добавь баланс.";
+  return;
+ }
+ if(getItem(id).price<=stakeValue()){
+  $("result").textContent="Цель должна быть дороже ставки.";
+  return;
+ }
+ target=id;
+ render();
+ $("result").textContent="Шанс рассчитан. Можно запускать!";
+}
+
+$("extra").addEventListener("input",()=>{
+ target=null;
+ render();
+ $("result").textContent="Ставка изменена. Выбери цель заново.";
+});
+
+function startUpgrade(){
+ if(busy||!target||stakeValue()<=0)return;
+ const stake=stakeValue();
+ const chance=chanceValue();
+ const chosen=inventory.filter(x=>selected.has(x.uid));
+ const extra=Number($("extra").value);
+ const prize=getItem(target);
+ const won=Math.random()*100<chance;
+
+ busy=true;
+ $("upgrade").disabled=true;
+ $("result").textContent="⚡ АПГРЕЙД ЗАПУЩЕН...";
+ $("wheelText").textContent="⚡";
+
+ const wheel=$("wheel");
+ wheel.classList.remove("spinning");
+ wheel.style.transition="none";
+ wheel.style.transform="rotate(0deg)";
+ wheel.style.background=`conic-gradient(#45c77b 0deg ${chance*3.6}deg,#f08a24 ${chance*3.6}deg 360deg)`;
+
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  let angle;
+  if(won) angle=360-(Math.random()*chance*3.6);
+  else angle=360-(chance*3.6+Math.random()*(360-chance*3.6));
+  wheel.classList.add("spinning");
+  wheel.style.transition="transform 4s cubic-bezier(.12,.75,.15,1)";
+  wheel.style.transform=`rotate(${360*5+angle}deg)`;
+ }));
+
+ setTimeout(()=>{
+  chosen.forEach(x=>{
+   let index=inventory.findIndex(y=>y.uid===x.uid);
+   if(index!==-1)inventory.splice(index,1);
+  });
+  balance-=extra;
+
+  if(won){
+   inventory.push({uid:nextUid++,id:prize.id});
+   $("result").textContent="🎉 ПОБЕДА! Получен предмет: "+prize.name;
+  }else{
+   $("result").textContent="💥 Неудача! Ставка потеряна.";
+  }
+
+  history.unshift({
+   text:(won?"🟢 Победа: ":"🔴 Неудача: ")+stake+" 🪙 → "+prize.name,
+   won
+  });
+  $("history").innerHTML=history.map(x=>
+   `<div>${x.text}</div>`).join("");
+
+  selected.clear();
+  target=null;
+  $("extra").value=0;
+  busy=false;
+  $("wheelText").textContent=won?"✓":"×";
+  render();
+ },4200);
+}
+
+function resetDemo(){
+ if(busy)return;
+ balance=1000;
+ inventory=[{uid:1,id:1},{uid:2,id:1},{uid:3,id:2},{uid:4,id:3}];
+ selected.clear();
+ target=null;
+ nextUid=5;
+ history=[];
+ $("extra").value=0;
+ $("history").textContent="Попыток пока нет";
+ $("wheel").style.transform="rotate(0deg)";
+ $("wheel").style.background="conic-gradient(#45c77b 0deg 90deg,#f08a24 90deg 360deg)";
+ $("wheelText").textContent="🎯";
+ $("result").textContent="Демо сброшено!";
+ render();
+}
+
+render();
+</script>
+</body>
+</html>
