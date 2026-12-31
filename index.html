@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lis Box — Upgrade</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #100d0b;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 7%;
+      background: #19130f;
+      border-bottom: 1px solid #392316;
+    }
+    .logo { font-size: 27px; font-weight: 900; color: #ffad4d; }
+    .balance {
+      background: #2b1c12;
+      border: 1px solid #8f431b;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: #ffb45e;
+    }
+    main { max-width: 1050px; margin: 55px auto; padding: 20px; }
+    h1 { text-align: center; font-size: 42px; }
+    h1 span { color: #f08a24; }
+    .subtitle { text-align: center; color: #a99a8e; }
+    .panel {
+      margin: 35px auto;
+      max-width: 650px;
+      padding: 30px;
+      background: #1c1511;
+      border: 1px solid #53301c;
+      border-radius: 20px;
+      text-align: center;
+    }
+    .items { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+    .item {
+      background: #2b2019;
+      border: 1px solid #624023;
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 130px;
+    }
+    .item strong { display: block; color: #ffb45e; font-size: 20px; margin-top: 10px; }
+    button {
+      background: linear-gradient(135deg, #ffb45e, #e66a24);
+      color: #24170f;
+      border: 0;
+      padding: 15px 35px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 25px;
+    }
+    button:hover { filter: brightness(1.12); }
+    #result { color: #ffb45e; margin-top: 20px; min-height: 24px; }
+    footer { text-align: center; color: #76665b; padding: 35px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">LIS BOX</div>
+    <div class="balance">Баланс: <span id="balance">1000</span> 🪙</div>
+  </header>
+  <main>
+    <h1>УЛУЧШАЙ <span>СВОИ ПРЕДМЕТЫ</span></h1>
+    <p class="subtitle">Проверь удачу в мире Lis Box</p>
+    <section class="panel">
+      <h2>Выбери предмет для апгрейда</h2>
+      <div class="items">
+        <div class="item">🟢 Обычный<strong>100 🪙</strong></div>
+        <div class="item">🔵 Редкий<strong>250 🪙</strong></div>
+        <div class="item">🟣 Эпический<strong>500 🪙</strong></div>
+      </div>
+      <button onclick="upgrade()">УЛУЧШИТЬ ⚡</button>
+      <div id="result">Готов испытать удачу?</div>
+    </section>
+  </main>
+  <footer>Lis Box © 2026 · Демо-режим</footer>
+  <script>
+    let balance = 1000;
+    function upgrade() {
+      const result = document.getElementById("result");
+      if (balance < 100) {
+        result.textContent = "Недостаточно монет!";
+        return;
+      }
+      balance -= 100;
+      document.getElementById("balance").textContent = balance;
+      if (Math.random() < 0.35) {
+        result.textContent = "🎉 УСПЕХ! Ты улучшил предмет!";
+      } else {
+        result.textContent = "Не повезло! Попробуй ещё раз.";
+      }
+    }
+  </script>
+</body>
+</html>
